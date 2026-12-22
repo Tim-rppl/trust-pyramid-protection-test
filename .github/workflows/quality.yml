@@ -13,12 +13,13 @@
 #   quality-review.yml  ai-review,     when the AI reviewer is installed and the API key secret is set
 #                       review-gate    (Layer 5)
 # Make "policy" and "check" (and "smoke", if installed) required status checks (Settings -> Branches). ai-review and
-# review-gate are advisory: leave them out. Teams also enable "Require review from Code Owners"; a
-# single maintainer cannot approve their own PR, so skip approvals there. Private repositories on GitHub Free have no branch protection: the checks
-# are then advisory (see references/gates.md, "Branch protection").
+# review-gate are advisory: leave them out. For each required check choose "GitHub Actions" as the source, or
+# anyone with write access can set it to green. "Require review from Code Owners" makes changes to the
+# gate files need a person: levels and steps in docs/PROTECTION.md of the trust-pyramid repository. Private
+# repositories on GitHub Free have no branch protection: the checks are then advisory.
 #
-# Both jobs use the BASE branch's copy of the gate scripts and protected files: a PR that deletes a check or turns a rule off is still checked
-# with the rules as they were before the PR. The PR that introduces the gates is the exception
+# Both jobs use the BASE branch's copy of the gate scripts and protected files: a PR that deletes a check
+# or turns a rule off is still checked with the base branch's rules. The PR that introduces the gates is the exception
 # ("Gate bootstrap": the base has no copy yet), and says so in a warning. This file itself is not
 # covered: GitHub runs the PR's own version of a workflow (references/gates.md, "Known bypasses").
 name: quality
@@ -50,6 +51,9 @@ jobs:
       # entries marked |policy). An install step in this folder would run the PR's install scripts.
       - name: Policy with the base branch's rules, the PR's files as data
         run: |
+          # The event's base.sha can be older than the base branch is now. GitHub's merge commit ($GITHUB_SHA)
+          # has the tip it was merged into as its first parent: use that, so the current rules apply.
+          if [ "$(git rev-parse HEAD)" = "${GITHUB_SHA:-}" ] && git rev-parse -q --verify "HEAD^2" >/dev/null; then BASE_SHA=$(git rev-parse "HEAD^1"); fi
           if git cat-file -e "$BASE_SHA:scripts/policy-check.sh" 2>/dev/null; then
             git show "$BASE_SHA:scripts/policy-check.sh" > "$RUNNER_TEMP/policy-check.sh"
           else
@@ -72,6 +76,9 @@ jobs:
       - run: npm ci --prefix web && npm ci --prefix lint
       - name: Checks with the base branch's rules
         run: |
+          # The event's base.sha can be older than the base branch is now. GitHub's merge commit ($GITHUB_SHA)
+          # has the tip it was merged into as its first parent: use that, so the current rules apply.
+          if [ "$(git rev-parse HEAD)" = "${GITHUB_SHA:-}" ] && git rev-parse -q --verify "HEAD^2" >/dev/null; then BASE_SHA=$(git rev-parse "HEAD^1"); fi
           if git cat-file -e "$BASE_SHA:scripts/trusted-check.sh" 2>/dev/null; then
             git show "$BASE_SHA:scripts/trusted-check.sh" > "$RUNNER_TEMP/trusted-check.sh"
           else
