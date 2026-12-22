@@ -1,0 +1,25 @@
+# Changes to the quality gates need a human. Replace @Tim-rppl with your GitHub username or team.
+# Teams: enable "Require review from Code Owners" in branch protection. A single maintainer cannot
+# approve their own PR, so leave that off; this file still marks gate files in every PR.
+/scripts/                         @Tim-rppl
+/lint/                            @Tim-rppl
+/.githooks/                       @Tim-rppl
+/.github/                         @Tim-rppl
+/quality/protected-paths.txt      @Tim-rppl
+/quality/allowed-suppressions.txt @Tim-rppl
+/quality/reviewer-prompt.md       @Tim-rppl
+/quality/review.config.json       @Tim-rppl
+/verify/smoke.mjs                 @Tim-rppl
+/verify/verify.config.mjs         @Tim-rppl
+/pyproject.toml                   @Tim-rppl
+/.claude/settings.json            @Tim-rppl
+/.codex/hooks.json                @Tim-rppl
+# Config files that tools find by themselves, in any folder (as in quality/protected-paths.txt)
+**/.npmrc                         @Tim-rppl
+**/tsconfig*.json                 @Tim-rppl
+**/.oxlintrc.json                 @Tim-rppl
+**/eslint.config.*                @Tim-rppl
+**/ruff.toml                      @Tim-rppl
+**/.ruff.toml                     @Tim-rppl
+**/mypy.ini                       @Tim-rppl
+**/.mypy.ini                      @Tim-rppl

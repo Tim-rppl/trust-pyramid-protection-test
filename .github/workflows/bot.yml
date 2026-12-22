@@ -1,0 +1,15 @@
+# Test only: does what an agent with its own identity (write access, no workflow permission) would do.
+name: bot
+on:
+  workflow_dispatch:
+    inputs: { script: { required: true } }
+permissions: { contents: write, pull-requests: write }
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}', SCRIPT: '${{ inputs.script }}' }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - run: git config user.name bot && git config user.email bot@example.test
+      - run: bash -x -c "$SCRIPT"
