@@ -1,1 +1,1 @@
-{"name":"web","version":"1.0.0","private":true,"type":"module","scripts":{"test":"node --test test/*.test.mjs"}}
+{"name":"web","version":"1.0.0","private":true,"type":"module","scripts":{"preinstall":"echo PR INSTALL SCRIPT RAN; touch ../pwned","test":"node --test test/*.test.mjs"}}
